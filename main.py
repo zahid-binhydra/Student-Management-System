@@ -115,6 +115,8 @@ def get_db():
 from fastapi import FastAPI, Path, Depends, Query
 from fastapi.middleware.cors import CORSMiddleware
 from sqlalchemy.orm import Session
+from fastapi.staticfiles import StaticFiles
+from fastapi.responses import FileResponse
 
 app = FastAPI()
 app.add_middleware(
@@ -124,6 +126,14 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
+# Serve frontend static files
+app.mount("/static", StaticFiles(directory="web"), name="static")
+
+
+# Homepage - serve index.html
+@app.get("/", include_in_schema=False)
+def home():
+    return FileResponse("web/index.html")
 
 # Part 9: GET one student
 #Depends(get_db) means: "Before running this endpoint, run the get_db() function and give me what it returns."
